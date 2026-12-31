@@ -33,6 +33,12 @@ A single-file Three.js fighter jet game built step by step with procedural PBR v
 | `P` | Cycle Camera Views |
 | `R` | Restart (after Game Over) |
 
+### Mobile / Touch Controls
+Automatically enabled on phones and tablets (portrait & landscape):
+- **Left Virtual Joystick:** Drag to roll/turn and pitch smoothly (multi-touch supported).
+- **Right Action Pad:** Hold `FIRE`, `BOOST`, or `BRK` (brake); tap `FLR` (flares), `WPN` (cycle weapon), or `CAM` (cycle camera view).
+- **FX Button (top-right):** Opens/closes the collapsible graphics, flight mode, camera, and volume drawer.
+
 ## Play Locally
 Serve the folder with any static HTTP server and open `index.html` in a modern WebGL2 browser:
 ```bash
