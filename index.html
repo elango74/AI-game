@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyStrike — Three.js Fighter Jet (Steps 10 &amp; 11: God Rays &amp; Anamorphic Lens)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SkyStrike — Three.js 3D Fighter Jet</title>
   <style>
     * {
       box-sizing: border-box;
@@ -19,10 +19,15 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: #eef6ff;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      overscroll-behavior: none;
     }
 
     canvas {
       display: block;
+      touch-action: none;
     }
 
     .hud-panel {
@@ -588,6 +593,273 @@
       }
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Mobile / Touch Controls & Responsive Phone HUD                      */
+    /* ------------------------------------------------------------------ */
+    #mobile-topbar {
+      display: none;
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      gap: 6px;
+      align-items: center;
+      z-index: 9;
+      pointer-events: auto;
+    }
+
+    #mobile-fps-chip {
+      background: rgba(10, 20, 34, 0.72);
+      border: 1px solid rgba(180, 215, 255, 0.3);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #eef6ff;
+    }
+
+    #btn-fx-toggle {
+      background: rgba(18, 38, 62, 0.86);
+      border: 1px solid rgba(130, 205, 255, 0.55);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #eef6ff;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #touch-controls {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    #touch-stick {
+      position: fixed;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(12, 26, 44, 0.38);
+      border: 2px solid rgba(160, 215, 255, 0.42);
+      box-shadow: inset 0 0 18px rgba(70, 165, 255, 0.16);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #touch-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      background: rgba(110, 200, 255, 0.58);
+      border: 2px solid rgba(225, 245, 255, 0.88);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    #touch-actions {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .touch-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      touch-action: none;
+      border-radius: 50%;
+      border: 1.5px solid rgba(200, 228, 255, 0.55);
+      background: rgba(14, 30, 50, 0.56);
+      color: #f0f8ff;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .touch-btn.active {
+      transform: scale(0.93);
+      filter: brightness(1.3);
+    }
+
+    .touch-btn.chip {
+      width: 48px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 10px;
+    }
+
+    #btn-touch-boost {
+      width: 60px;
+      height: 60px;
+      background: rgba(30, 120, 200, 0.62);
+      border-color: rgba(130, 215, 255, 0.8);
+    }
+
+    #btn-touch-brake {
+      width: 50px;
+      height: 50px;
+      background: rgba(120, 90, 25, 0.56);
+      border-color: rgba(255, 205, 110, 0.72);
+      font-size: 10px;
+    }
+
+    #btn-touch-fire {
+      width: 78px;
+      height: 78px;
+      background: rgba(215, 52, 42, 0.74);
+      border: 2px solid rgba(255, 180, 155, 0.92);
+      font-size: 13px;
+      box-shadow: 0 0 18px rgba(255, 70, 50, 0.45);
+    }
+
+    body.mobile-ui #controls-panel {
+      display: none;
+    }
+
+    body.mobile-ui #mobile-topbar {
+      display: flex;
+    }
+
+    body.mobile-ui #touch-controls.active {
+      display: block;
+    }
+
+    body.mobile-ui #top-right-panel {
+      display: none;
+      top: 44px;
+      right: max(8px, env(safe-area-inset-right));
+      max-height: calc(100vh - 58px);
+      z-index: 9;
+    }
+
+    body.mobile-ui #top-right-panel.mobile-open {
+      display: block;
+    }
+
+    body.mobile-ui #stats-panel {
+      top: max(8px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      padding: 6px 9px;
+      font-size: 11px;
+      line-height: 1.28;
+      min-width: 122px;
+    }
+
+    body.mobile-ui #radar-wrap {
+      left: auto;
+      bottom: auto;
+      top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 5;
+    }
+
+    body.mobile-ui #radar-header {
+      padding: 1px 5px;
+      font-size: 9px;
+    }
+
+    body.mobile-ui #btn-radar-mute {
+      font-size: 9px;
+      padding: 1px 4px;
+    }
+
+    body.mobile-ui #radar-canvas {
+      width: 82px;
+      height: 82px;
+    }
+
+    body.mobile-ui #weapon-panel {
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      min-width: 204px;
+      padding: 5px 8px;
+      z-index: 6;
+    }
+
+    @media (max-width: 640px) {
+      body.mobile-ui #weapon-panel {
+        bottom: calc(max(18px, env(safe-area-inset-bottom)) + 132px);
+        min-width: 220px;
+      }
+      body.mobile-ui #radar-warning {
+        top: calc(max(8px, env(safe-area-inset-top)) + 134px);
+      }
+      body.mobile-ui #ring-toast {
+        top: calc(max(8px, env(safe-area-inset-top)) + 168px);
+      }
+      body.mobile-ui #stall-warning {
+        top: calc(max(8px, env(safe-area-inset-top)) + 198px);
+      }
+      body.mobile-ui #cockpit-tapes {
+        width: 260px;
+      }
+    }
+
+    @media (max-height: 500px) {
+      body.mobile-ui #touch-stick {
+        width: 102px;
+        height: 102px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+      }
+      body.mobile-ui #touch-knob {
+        width: 42px;
+        height: 42px;
+        margin-left: -21px;
+        margin-top: -21px;
+      }
+      body.mobile-ui #touch-actions {
+        bottom: max(10px, env(safe-area-inset-bottom));
+      }
+      body.mobile-ui #btn-touch-fire {
+        width: 68px;
+        height: 68px;
+      }
+      body.mobile-ui #btn-touch-boost {
+        width: 52px;
+        height: 52px;
+      }
+      body.mobile-ui #btn-touch-brake {
+        width: 44px;
+        height: 44px;
+      }
+      body.mobile-ui #radar-canvas {
+        width: 72px;
+        height: 72px;
+      }
+      body.mobile-ui #stats-panel .stat-row:nth-child(3),
+      body.mobile-ui #stats-panel .stat-row:nth-child(8) {
+        display: none;
+      }
+    }
+
     #controls-panel kbd {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -883,9 +1155,30 @@
     <kbd>Space</kbd> Fire
   </div>
 
+  <div id="mobile-topbar">
+    <span id="mobile-fps-chip">FPS <span id="hud-fps-mobile">--</span></span>
+    <button type="button" id="btn-fx-toggle">FX</button>
+  </div>
+
+  <div id="touch-controls" aria-hidden="true">
+    <div id="touch-stick"><div id="touch-knob"></div></div>
+    <div id="touch-actions">
+      <div class="touch-row">
+        <button type="button" class="touch-btn chip" id="btn-touch-cam">CAM</button>
+        <button type="button" class="touch-btn chip" id="btn-touch-wpn">WPN</button>
+        <button type="button" class="touch-btn chip" id="btn-touch-flr">FLR</button>
+      </div>
+      <div class="touch-row">
+        <button type="button" class="touch-btn" id="btn-touch-brake">BRK</button>
+        <button type="button" class="touch-btn" id="btn-touch-boost">BOOST</button>
+        <button type="button" class="touch-btn" id="btn-touch-fire">FIRE</button>
+      </div>
+    </div>
+  </div>
+
   <div id="start-overlay" class="overlay">
     <h1>SkyStrike</h1>
-    <p>Steps 10 &amp; 11: Low-res screen-space god rays occluded by terrain, buildings, clouds, and the jet, plus subtle anamorphic streaks, flare ghosts, and bloom from bright HDR sources.</p>
+    <p>3D Three.js fighter jet combat with realistic flight physics, 5 camera views, 4 weapons, radar, and fly-through obstacles. Supports desktop keyboard/mouse and mobile touch controls.</p>
     <button id="btn-start">Start Flight</button>
   </div>
 
@@ -3807,6 +4100,12 @@
       hp: document.getElementById('hud-hp'),
       hpBar: document.getElementById('hp-bar'),
       fps: document.getElementById('hud-fps'),
+      fpsMobile: document.getElementById('hud-fps-mobile'),
+      btnFxToggle: document.getElementById('btn-fx-toggle'),
+      topRightPanel: document.getElementById('top-right-panel'),
+      touchControls: document.getElementById('touch-controls'),
+      touchStick: document.getElementById('touch-stick'),
+      touchKnob: document.getElementById('touch-knob'),
       vignette: document.getElementById('hit-vignette'),
       radarCanvas: document.getElementById('radar-canvas'),
       radarWarning: document.getElementById('radar-warning'),
@@ -3866,6 +4165,137 @@
     // -------------------------------------------------------------------------
     const keys = Object.create(null);
     let mouseFiring = false;
+    const touchState = {
+      active: false,
+      stickId: null,
+      turn: 0,
+      pitch: 0,
+      fire: false,
+      boost: false,
+      brake: false,
+    };
+
+    function resetTouchInputs() {
+      touchState.stickId = null;
+      touchState.turn = 0;
+      touchState.pitch = 0;
+      touchState.fire = false;
+      touchState.boost = false;
+      touchState.brake = false;
+      if (hud.touchKnob) hud.touchKnob.style.transform = 'translate(0px, 0px)';
+      document.querySelectorAll('.touch-btn.active').forEach((el) => el.classList.remove('active'));
+    }
+
+    function syncMobileLayout() {
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const small = window.innerWidth <= 640 || window.innerHeight <= 520;
+      const isMobile = coarse || small;
+      touchState.active = isMobile;
+      document.body.classList.toggle('mobile-ui', isMobile);
+      if (hud.touchControls) {
+        hud.touchControls.classList.toggle('active', isMobile && state.mode === 'playing');
+      }
+      if (!isMobile && hud.topRightPanel) {
+        hud.topRightPanel.classList.remove('mobile-open');
+        resetTouchInputs();
+      }
+    }
+
+    if (hud.btnFxToggle) {
+      hud.btnFxToggle.addEventListener('click', (e) => {
+        hud.topRightPanel.classList.toggle('mobile-open');
+        e.currentTarget.blur();
+      });
+    }
+
+    // Virtual left-thumb joystick (multi-touch safe by pointer/touch ID)
+    if (hud.touchStick) {
+      const updateStickFromClient = (clientX, clientY) => {
+        const rect = hud.touchStick.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const maxR = Math.max(24, rect.width * 0.42);
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const len = Math.hypot(dx, dy);
+        if (len > maxR) {
+          dx = (dx / len) * maxR;
+          dy = (dy / len) * maxR;
+        }
+        hud.touchKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        // Deadzone avoids accidental micro-drift
+        const nx = dx / maxR;
+        const ny = dy / maxR;
+        touchState.turn = Math.abs(nx) < 0.08 ? 0 : -nx;
+        touchState.pitch = Math.abs(ny) < 0.08 ? 0 : -ny;
+      };
+
+      hud.touchStick.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        unlockRadarAudio();
+        touchState.stickId = e.pointerId;
+        if (hud.touchStick.setPointerCapture) hud.touchStick.setPointerCapture(e.pointerId);
+        updateStickFromClient(e.clientX, e.clientY);
+      });
+      hud.touchStick.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== touchState.stickId) return;
+        e.preventDefault();
+        updateStickFromClient(e.clientX, e.clientY);
+      });
+      const releaseStick = (e) => {
+        if (e.pointerId !== touchState.stickId) return;
+        touchState.stickId = null;
+        touchState.turn = 0;
+        touchState.pitch = 0;
+        hud.touchKnob.style.transform = 'translate(0px, 0px)';
+      };
+      hud.touchStick.addEventListener('pointerup', releaseStick);
+      hud.touchStick.addEventListener('pointercancel', releaseStick);
+    }
+
+    function bindHoldButton(id, field) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const setVal = (on, e) => {
+        if (e) e.preventDefault();
+        if (on) unlockRadarAudio();
+        touchState[field] = on;
+        el.classList.toggle('active', on);
+      };
+      el.addEventListener('pointerdown', (e) => setVal(true, e));
+      el.addEventListener('pointerup', (e) => setVal(false, e));
+      el.addEventListener('pointercancel', (e) => setVal(false, e));
+      el.addEventListener('pointerleave', (e) => { if (touchState[field]) setVal(false, e); });
+    }
+    bindHoldButton('btn-touch-fire', 'fire');
+    bindHoldButton('btn-touch-boost', 'boost');
+    bindHoldButton('btn-touch-brake', 'brake');
+
+    const bindTapButton = (id, fn) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        unlockRadarAudio();
+        el.classList.add('active');
+        fn();
+      });
+      const clear = () => el.classList.remove('active');
+      el.addEventListener('pointerup', clear);
+      el.addEventListener('pointercancel', clear);
+      el.addEventListener('pointerleave', clear);
+    };
+    bindTapButton('btn-touch-cam', () => {
+      const idx = CAMERA_VIEWS.indexOf(effects.cameraView);
+      setCameraView(CAMERA_VIEWS[(idx + 1) % CAMERA_VIEWS.length]);
+    });
+    bindTapButton('btn-touch-wpn', () => {
+      const idx = WEAPON_ORDER.indexOf(weaponState.selected);
+      selectWeapon(WEAPON_ORDER[(idx + 1) % WEAPON_ORDER.length]);
+    });
+    bindTapButton('btn-touch-flr', () => deployFlares());
+
+    syncMobileLayout();
 
     // -------------------------------------------------------------------------
     // Enemy Radar (Heading-Up 2D Canvas) & Soft Warning Beep (Web Audio)
@@ -4532,12 +4962,14 @@
     window.addEventListener('blur', () => {
       for (const k in keys) keys[k] = false;
       mouseFiring = false;
+      resetTouchInputs();
     });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         for (const k in keys) keys[k] = false;
         mouseFiring = false;
+        resetTouchInputs();
         lastTime = performance.now();
       }
     });
@@ -5542,6 +5974,8 @@
       if (player.hp <= 0) {
         spawnExplosion(player.pos, 1.45);
         state.mode = 'gameover';
+        resetTouchInputs();
+        syncMobileLayout();
         player.stalling = false;
         laserMesh.visible = false;
         hud.lockBox.style.display = 'none';
@@ -5760,7 +6194,10 @@
     function startGame() {
       unlockRadarAudio();
       clearRadarWarning();
+      resetTouchInputs();
       state.mode = 'playing';
+      syncMobileLayout();
+      if (hud.topRightPanel) hud.topRightPanel.classList.remove('mobile-open');
       state.score = 0;
       state.kills = 0;
       state.hitFlashUi = 0;
@@ -5844,6 +6281,7 @@
       hud.hpBar.style.backgroundColor =
         player.hp > 50 ? '#3ce07a' : player.hp > 25 ? '#f5b041' : '#ff4c3b';
       hud.fps.textContent = String(state.fpsValue);
+      if (hud.fpsMobile) hud.fpsMobile.textContent = String(state.fpsValue);
       updateWeaponHud();
     }
 
@@ -5884,15 +6322,17 @@
       }
 
       if (state.mode === 'playing') {
-        let pitchInput = 0;
-        let turnInput = 0;
+        let pitchInput = touchState.pitch;
+        let turnInput = touchState.turn;
         if (keys.KeyW || keys.ArrowUp) pitchInput += 1;
         if (keys.KeyS || keys.ArrowDown) pitchInput -= 1;
         if (keys.KeyA || keys.ArrowLeft) turnInput += 1;
         if (keys.KeyD || keys.ArrowRight) turnInput -= 1;
+        pitchInput = Math.max(-1, Math.min(1, pitchInput));
+        turnInput = Math.max(-1, Math.min(1, turnInput));
 
-        const boosting = keys.ShiftLeft || keys.ShiftRight;
-        const braking = keys.KeyC || keys.ControlLeft;
+        const boosting = Boolean(keys.ShiftLeft || keys.ShiftRight || touchState.boost);
+        const braking = Boolean(keys.KeyC || keys.ControlLeft || touchState.brake);
         const isReal = effects.flightMode === 'realistic';
 
         if (isReal) {
@@ -6042,7 +6482,7 @@
         weaponState.flareCooldown = Math.max(0, weaponState.flareCooldown - dt);
         weaponState.enemyMissileCooldown = Math.max(0, weaponState.enemyMissileCooldown - dt);
 
-        const firingHeld = Boolean(keys.Space || mouseFiring);
+        const firingHeld = Boolean(keys.Space || mouseFiring || touchState.fire);
         const firingMG = firingHeld && weaponState.selected === 'mg';
         if (!firingMG || weaponState.gunOverheated) {
           weaponState.gunHeat = Math.max(0, weaponState.gunHeat - (weaponState.gunOverheated ? 32 : 24) * dt);
@@ -8806,6 +9246,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
       resizeSSRTargets();
+      syncMobileLayout();
       const scale = computePointScale();
       smokePool.mat.uniforms.uScale.value = scale;
       glowPool.mat.uniforms.uScale.value = scale;
