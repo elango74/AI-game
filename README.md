@@ -1,5 +1,7 @@
 # SkyStrike — 3D Fighter Jet Game (Three.js)
 
+**Play Live (Desktop & Mobile):** https://elango74.github.io/AI-game/
+
 A single-file Three.js fighter jet game built step by step with procedural PBR visuals, post-processing effects, realistic flight physics, weapons, radar, and fly-through obstacles.
 
 ## Features
